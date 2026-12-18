@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.2">
+    <persistence-unit name="DvdPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <class>sn.edu.ept.testjpa.entites.Actor</class>
+        <class>sn.edu.ept.testjpa.entites.Address</class>
+        <class>sn.edu.ept.testjpa.entites.Category</class>
+        <class>sn.edu.ept.testjpa.entites.City</class>
+        <class>sn.edu.ept.testjpa.entites.Country</class>
+        <class>sn.edu.ept.testjpa.entites.Customer</class>
+        <class>sn.edu.ept.testjpa.entites.Film</class>
+        <class>sn.edu.ept.testjpa.entites.FilmActor</class>
+        <class>sn.edu.ept.testjpa.entites.FilmCategory</class>
+        <class>sn.edu.ept.testjpa.entites.FilmText</class>
+        <class>sn.edu.ept.testjpa.entites.Inventory</class>
+        <class>sn.edu.ept.testjpa.entites.Language</class>
+        <class>sn.edu.ept.testjpa.entites.Payment</class>
+        <class>sn.edu.ept.testjpa.entites.Rental</class>
+        <class>sn.edu.ept.testjpa.entites.Staff</class>
+        <class>sn.edu.ept.testjpa.entites.Store</class>
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://127.0.0.1:33316/stock?sslMode=DISABLED&amp;allowPublicKeyRetrieval=true"/>
+            <property name="jakarta.persistence.jdbc.user" value="lecteur"/>
+            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+        </properties>
+    </persistence-unit>
+</persistence>

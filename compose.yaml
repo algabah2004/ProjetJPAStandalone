@@ -1,0 +1,47 @@
+name: ept-jpa-standalone
+services:
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "127.0.0.1:${PORT_MYSQL_LOCAL:-33316}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Utiliser le lanceur du projet}
+      MYSQL_DATABASE: reseau_dvd
+      MYSQL_USER: gestion
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Utiliser le lanceur du projet}
+      LECTEUR_PASSWORD: ${LECTEUR_PASSWORD:?Utiliser le lanceur du projet}
+    volumes:
+      - donnees:/var/lib/mysql
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_data.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
+      - ./sql/03_film.sql:/docker-entrypoint-initdb.d/03_film.sql:ro
+      - ./scripts/04_lecture.sh:/docker-entrypoint-initdb.d/04_lecture.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$LECTEUR_PASSWORD mysql -h 127.0.0.1 -ulecteur -e 'SELECT 1 FROM stock.actor LIMIT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+  console:
+    image: maven:3.9.9-eclipse-temurin-21
+    profiles: ["console"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOTE: mysql
+      MYSQL_PORT: 3306
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Utiliser le lanceur du projet}
+      LECTEUR_PASSWORD: ${LECTEUR_PASSWORD:?Utiliser le lanceur du projet}
+    working_dir: /projet
+    volumes:
+      - ./pom.xml:/projet/pom.xml:ro
+      - ./TestJpa/pom.xml:/projet/TestJpa/pom.xml:ro
+      - ./TestJpa/src:/projet/TestJpa/src:ro
+      - ./GestionBoutiques/pom.xml:/projet/GestionBoutiques/pom.xml:ro
+      - ./GestionBoutiques/src:/projet/GestionBoutiques/src:ro
+      - ./scripts/executer.sh:/projet/executer.sh:ro
+      - maven:/root/.m2
+    command: ["bash", "executer.sh"]
+volumes:
+  donnees:
+  maven:

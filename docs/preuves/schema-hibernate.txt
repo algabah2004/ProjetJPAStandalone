@@ -1,0 +1,47 @@
+create table acteur (id bigint not null auto_increment, nom varchar(80) not null, prenom varchar(80) not null, primary key (id)) engine=InnoDB
+create table adhesion (client_id bigint not null, boutique_id bigint not null, primary key (client_id, boutique_id)) engine=InnoDB
+create table affectation (id bigint not null auto_increment, fonction enum ('RESPONSABLE','VENDEUR') not null, boutique_id bigint not null, employe_id bigint not null, primary key (id)) engine=InnoDB
+create table boutique (id bigint not null auto_increment, pays varchar(80) not null, rue varchar(255) not null, ville varchar(80) not null, nom varchar(100) not null, primary key (id)) engine=InnoDB
+create table categorie (id bigint not null auto_increment, libelle varchar(60) not null, primary key (id)) engine=InnoDB
+create table client (id bigint not null auto_increment, pays varchar(80) not null, rue varchar(255) not null, ville varchar(80) not null, email varchar(180) not null, nom varchar(80) not null, prenom varchar(80) not null, primary key (id)) engine=InnoDB
+create table employe (id bigint not null auto_increment, pays varchar(80) not null, rue varchar(255) not null, ville varchar(80) not null, email varchar(180) not null, nom varchar(80) not null, prenom varchar(80) not null, primary key (id)) engine=InnoDB
+create table exemplaire (id bigint not null auto_increment, code varchar(40) not null, offre_id bigint not null, primary key (id)) engine=InnoDB
+create table film (id bigint not null auto_increment, annee integer not null, description varchar(2000), langue varchar(40) not null, titre varchar(160) not null, primary key (id)) engine=InnoDB
+create table film_acteur (film_id bigint not null, acteur_id bigint not null, primary key (film_id, acteur_id)) engine=InnoDB
+create table film_categorie (film_id bigint not null, categorie_id bigint not null, primary key (film_id, categorie_id)) engine=InnoDB
+create table offre (id bigint not null auto_increment, duree_jours integer not null, prix_location decimal(12,2) not null, prix_vente decimal(12,2) not null, boutique_id bigint not null, film_id bigint not null, primary key (id), check (prix_location >= 0 and prix_vente >= 0 and duree_jours > 0)) engine=InnoDB
+create table operation_dvd (id bigint not null auto_increment, debut datetime(6) not null, echeance datetime(6), nature enum ('LOCATION','VENTE') not null, prix decimal(12,2) not null, retour datetime(6), affectation_id bigint not null, client_id bigint not null, exemplaire_id bigint not null, primary key (id), check (prix >= 0 and
+((nature = 'VENTE' and echeance is null and retour is null)
+or (nature = 'LOCATION' and echeance is not null and echeance > debut
+    and (retour is null or retour >= debut)))
+)) engine=InnoDB
+create table paiement (id bigint not null auto_increment, date_paiement datetime(6) not null, montant decimal(12,2) not null, operation_id bigint not null, primary key (id), check (montant > 0)) engine=InnoDB
+alter table affectation drop index UKc76qa2264dn5u1aiqhj1tfi0a
+alter table affectation add constraint UKc76qa2264dn5u1aiqhj1tfi0a unique (employe_id, boutique_id)
+alter table boutique drop index UK7vcw03micy1sl0tuksp7qomwi
+alter table boutique add constraint UK7vcw03micy1sl0tuksp7qomwi unique (nom)
+alter table categorie drop index UK201klrwuww0os41kte46ac6lq
+alter table categorie add constraint UK201klrwuww0os41kte46ac6lq unique (libelle)
+alter table client drop index UKbfgjs3fem0hmjhvih80158x29
+alter table client add constraint UKbfgjs3fem0hmjhvih80158x29 unique (email)
+alter table employe drop index UK13xeyi3ex32ti4t6i4sotp28i
+alter table employe add constraint UK13xeyi3ex32ti4t6i4sotp28i unique (email)
+alter table exemplaire drop index UKhoo96356e3yqkmyr1nia118tq
+alter table exemplaire add constraint UKhoo96356e3yqkmyr1nia118tq unique (code)
+alter table offre drop index UKd8gh5synhto5n3r4ul4iw2pr0
+alter table offre add constraint UKd8gh5synhto5n3r4ul4iw2pr0 unique (boutique_id, film_id)
+alter table adhesion add constraint FKbm39yfqe34g3fexiev4l42evn foreign key (boutique_id) references boutique (id)
+alter table adhesion add constraint FK4qjmp1ushjnok1y9kgpnya5hb foreign key (client_id) references client (id)
+alter table affectation add constraint FKqfuxrbvkb2ulvjyce9a4nf8ms foreign key (boutique_id) references boutique (id)
+alter table affectation add constraint FKogrmeokghiov4cl2eya6riy4e foreign key (employe_id) references employe (id)
+alter table exemplaire add constraint FKkto4avk5tymvn5h7sgibq6qkt foreign key (offre_id) references offre (id)
+alter table film_acteur add constraint FKjh5mfawynid8ha8nxr1025yt0 foreign key (acteur_id) references acteur (id)
+alter table film_acteur add constraint FKaw599el44o5vetympyw5pmd49 foreign key (film_id) references film (id)
+alter table film_categorie add constraint FKhlwrf0rcwejn5uxs343ooedyd foreign key (categorie_id) references categorie (id)
+alter table film_categorie add constraint FKbry19jyum4dgibm90ea0udeb4 foreign key (film_id) references film (id)
+alter table offre add constraint FK5wfvw841q6lgr7uid16na1n4p foreign key (boutique_id) references boutique (id)
+alter table offre add constraint FK2fmfw7yetosc2esfbgydto509 foreign key (film_id) references film (id)
+alter table operation_dvd add constraint FKh16gmp0pwdkcnpdu1ixs4b4hl foreign key (affectation_id) references affectation (id)
+alter table operation_dvd add constraint FKqggnf150sx9jgcac6v6h81l5d foreign key (client_id) references client (id)
+alter table operation_dvd add constraint FKpe8a2kq38gadrkrx0frn6k801 foreign key (exemplaire_id) references exemplaire (id)
+alter table paiement add constraint FK801ny9owavqbjd16gacx6klow foreign key (operation_id) references operation_dvd (id)
