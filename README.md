@@ -1,25 +1,28 @@
-# [Lire le rapport du projet JEE / JPA (PDF)](docs/rapport.pdf)
+# [Lire le rapport JEE / JPA (PDF)](docs/rapport.pdf)
 
-**AlGASSIMOU BAH · DIC2 GIT**
+**Gestion d’un réseau de vidéoclubs** · AlGASSIMOU BAH · DIC2 GIT
 
-École Polytechnique de Thiès · 2026–2027
+[Schéma MySQL (PNG)](docs/schema.png) · [Contrôles SQL](docs/preuves/controles.txt) · [Liste des acteurs](docs/preuves/acteurs.txt)
 
-[Schéma MySQL](docs/schema.pdf) · [Contrôles SQL](docs/preuves/controles.txt) · [Génération des entités](docs/preuves/generation-intellij.png) · [Liste des acteurs](docs/preuves/acteurs.txt)
+## I. Restaurer la base avec MySQL et JPA
+
+Les [scripts SQL](sql) restaurent les schémas `client`, `boutique` et `stock`, puis ajoutent un film. La vue `film_list` le lit directement. Un déclencheur le copie dans `film_text`.
+
+Dans [TestJpa](TestJpa), `ListActeur` vérifie les [16 entités générées avec IntelliJ](docs/preuves/generation-intellij.png) et affiche les **200 acteurs** par identifiant.
+
+## II. Gérer plusieurs boutiques
+
+Dans [GestionBoutiques](GestionBoutiques), une offre associe un film à une boutique qui fixe ses propres tarifs. Au démarrage de Spring Boot, Hibernate [génère le schéma](docs/preuves/schema-hibernate.txt) à partir des entités JPA. Le programme vérifie les **14 tables et 15 clés étrangères**, puis se termine.
 
 ## Exécution
 
-[Télécharger le projet au format ZIP](https://github.com/algabah2004/ProjetJPAStandalone/archive/refs/heads/main.zip) et extraire le dossier.
+[Télécharger et extraire le ZIP](https://github.com/algabah2004/ProjetJPAStandalone/archive/refs/heads/main.zip). Le premier lancement nécessite Internet.
 
 - **Windows** — Double-cliquer sur `Demarrer.cmd`.
-- **Linux ou macOS** — Dans le dossier extrait, exécuter `bash scripts/demarrer.sh`.
+- **Linux ou macOS** — Exécuter `bash scripts/demarrer.sh` à la racine du projet.
 
-Le premier lancement nécessite Internet pour télécharger les dépendances. Avec **Docker Desktop** ou **Docker et Compose** en marche, le lanceur utilise MySQL, Java et Maven dans des conteneurs. La commande `docker compose stop` arrête la base après le test.
+Avec **Docker Desktop** ou **Docker Compose**, le lanceur utilise des conteneurs. Pour arrêter MySQL, exécuter `docker compose stop`.
 
-Sans Docker, le lanceur utilise **JDK 21 ou supérieur, Maven et MySQL Server 8**. Il crée une instance temporaire sur un port libre et la supprime à la fin. Sous Windows, les répertoires d’installation standard de MySQL 8.0 et 8.4 sont détectés. Pour un autre emplacement, définir `MYSQL_BIN` avec le chemin du dossier `bin` de MySQL.
+Sans Docker, prévoir **JDK 21 ou supérieur, Maven et MySQL Server 8**. Si nécessaire, définir `MYSQL_BIN` avec le chemin du dossier `bin` de MySQL.
 
-## Résultats attendus
-
-1. [TestJpa](TestJpa) lit les 16 entités et affiche les 200 acteurs de la sauvegarde.
-2. [GestionBoutiques](GestionBoutiques) crée le [schéma `reseau_dvd`](docs/preuves/schema-hibernate.txt) et vérifie ses 14 tables et 15 clés étrangères. Le programme se termine après ce contrôle.
-
-Le fichier fourni `01_schema.sql` supprime les schémas `client`, `boutique` et `stock` avant de les recréer. Utiliser le lanceur pour isoler la restauration des bases existantes.
+Le lanceur isole la restauration pour protéger les bases existantes. Le script `01_schema.sql` supprime les trois schémas avant de les recréer.

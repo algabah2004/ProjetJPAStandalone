@@ -1,6 +1,9 @@
-"""Exporte le modèle physique MySQL. Exécuter depuis la racine du dépôt."""
+"""Exporte le modèle physique MySQL dans docs/schema.png. Exécuter depuis la racine du dépôt."""
 from collections import defaultdict
+from io import BytesIO
 from pathlib import Path
+
+import pymupdf
 import pymysql
 from reportlab.pdfgen import canvas
 
@@ -39,7 +42,8 @@ positions = {
 assert set(positions) == set(tables), "Vérifier le placement des tables"
 assert len(fk) == 15
 W, H, BW = 768, 449, 136
-doc = canvas.Canvas("docs/schema.pdf", pagesize=(W, H), invariant=True)
+flux = BytesIO()
+doc = canvas.Canvas(flux, pagesize=(W, H), invariant=True)
 doc.setTitle("Schéma physique de reseau_dvd")
 doc.setAuthor("AlGASSIMOU BAH")
 doc.setStrokeGray(0)
@@ -109,3 +113,8 @@ lien([(636, 182), (651, 182)])
 texte(657, 185, "Table référencée", 8.5)
 doc.showPage()
 doc.save()
+
+# Export en niveaux de gris, sans transparence, pour l'impression du rapport.
+with pymupdf.open(stream=flux.getvalue(), filetype="pdf") as modele:
+    image = modele[0].get_pixmap(dpi=360, colorspace=pymupdf.csGRAY, alpha=False)
+    image.save("docs/schema.png")
